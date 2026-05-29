@@ -416,49 +416,65 @@
                 code: 'ICS 2415',
                 title: 'Advanced Database Systems',
                 description: 'Deep dive into relational and NoSQL database design, optimization, and administration. Covers indexing, query optimization, transaction management, and distributed database systems.',
-                image: 'https://picsum.photos/seed/db/600/400'
+                image: 'media/img/img1.jpg',
+                videoUrl: 'https://www.youtube.com/watch?v=HXV3zeQKqGY&list=PLkY6XJrZJYl8wGQbPj5j9eVgA0t9vLhH'
             },
             {
                 code: 'HBT 2304',
                 title: 'Multimedia Systems and Applications',
                 description: 'Study of multimedia content creation, compression, streaming, and delivery. Includes audio, video, and interactive media systems.',
-                image: 'https://picsum.photos/seed/multimedia/600/400'
+                image: 'media/img/img2.jpg',
+                videoUrl: 'https://www.youtube.com/watch?v=SVrYv7B351M&list=PLakSdFUggMeD1_oppO4XgXBbOuDtPpNLR'
             },
             {
                 code: 'HBT 2305',
                 title: 'Object Oriented Analysis and Design',
                 description: 'OOAD principles, UML modeling, design patterns, and software architecture. Practical application of OOP concepts in system design.',
-                image: 'https://picsum.photos/seed/ooa/600/400',
-                videoUrl: 'https://www.youtube.com/embed/pg7vElU2dg8?si=myOr1sk7VxQcLU1a'
+                image: 'media/img/img3.jpg',
+                videoUrl: 'https://youtu.be/pg7vElU2dg8?si=myOr1sk7VxQcLU1a'
             },
             {
                 code: 'HBC 2210',
                 title: 'Operations Research',
                 description: 'Mathematical optimization techniques including linear programming, network analysis, and decision-making models for business problems.',
-                image: 'https://picsum.photos/seed/or/600/400'
+                image: 'media/img/img6.jpg',
+                videoUrl: 'https://www.youtube.com/watch?v=ZK3O402wf1c&list=PLkY6XJrZJYl8wGQbPj5j9eVgA0t9vLhH'
             },
             {
                 code: 'HBC 2303',
                 title: 'Strategic Management',
                 description: 'Business strategy formulation, competitive analysis, and strategic planning. Understanding organizational goals and market positioning.',
-                image: 'https://picsum.photos/seed/strategy/600/400'
+                image: 'media/img/img4.jpg',
+                videoUrl: 'https://www.youtube.com/watch?v=CMMUwNeBxyA'
             },
             {
                 code: 'HBT 2307',
                 title: 'Supply Chain Management',
                 description: 'End-to-end supply chain processes, logistics optimization, inventory management, and procurement strategies.',
-                image: 'https://picsum.photos/seed/supply/600/400'
+                image: 'media/img/img7.jpg',
+                videoUrl: 'https://www.youtube.com/watch?v=Lpp9bHtPAN0'
             },
             {
                 code: 'HBT 2308',
                 title: 'Systems Development Project',
                 description: 'Capstone project applying learned concepts. Team-based development of a complete software system from requirements to deployment.',
-                image: 'https://picsum.photos/seed/project/600/400'
+                image: 'media/img/img5.jpg',
+                projectUrl: 'https://github.com/brianhyper/Group5MultimediaAssignment'
             }
         ];
 
         const unitsGrid = document.getElementById('unitsGrid');
         const detailView = document.getElementById('detailView');
+
+        function buildYouTubeEmbed(url) {
+            if (!url) return null;
+                const idMatch = url.match(/(?:youtu\.be\/|(?:v=|embed\/)|\/v\/)([A-Za-z0-9_-]{11})/);
+            if (idMatch && idMatch[1]) return 'https://www.youtube-nocookie.com/embed/' + idMatch[1];
+            // Fallback: try to find any 11-char token
+            const anyMatch = url.match(/([A-Za-z0-9_-]{11})/);
+            if (anyMatch && anyMatch[1]) return 'https://www.youtube-nocookie.com/embed/' + anyMatch[1];
+            return null;
+        }
 
         units.forEach((unit, index) => {
             const card = document.createElement('div');
@@ -488,9 +504,18 @@
             const mediaContent = document.getElementById('mediaContent');
 
             if (unit.videoUrl) {
+                const embedSrc = buildYouTubeEmbed(unit.videoUrl) || unit.videoUrl;
                 mediaContent.innerHTML = `
                     <div class="media-placeholder">
-                        <iframe src="${unit.videoUrl}" title="${unit.title} video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                        <iframe src="${embedSrc}" title="${unit.title} video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                    </div>
+                `;
+            } else if (unit.projectUrl) {
+                // Show a direct link to the project (e.g., GitHub)
+                mediaContent.innerHTML = `
+                    <div class="media-placeholder">
+                        <p style="margin-bottom: .75rem;">🔗 Project link for this unit:</p>
+                        <a href="${unit.projectUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:.6rem 1rem;background:var(--accent);color:#fff;border-radius:8px;text-decoration:none;">Open Project</a>
                     </div>
                 `;
             } else {
