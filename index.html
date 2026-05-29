@@ -310,6 +310,21 @@
             font-size: 0.9rem;
         }
 
+        .media-placeholder img {
+            width: 100%;
+            max-height: 250px;
+            object-fit: cover;
+            border-radius: 6px;
+            display: block;
+        }
+
+        iframe {
+            width: 100%;
+            height: 320px;
+            border: none;
+            border-radius: 6px;
+        }
+
         video, audio {
             width: 100%;
             margin-bottom: 1rem;
@@ -347,6 +362,19 @@
             background: var(--accent);
             border-radius: 3px;
         }
+
+        footer {
+            background: #ffffff;
+            border-top: 1px solid var(--border-color);
+            padding: 1.25rem 2rem;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        footer strong {
+            color: var(--text-primary);
+        }
     </style>
 </head>
 <body>
@@ -361,9 +389,13 @@
         <div class="units-grid" id="unitsGrid"></div>
     </div>
 
+    <footer>
+        Made by <strong>Group 5</strong> for Part 4 Question 4, BIT 3.2, 2026.
+    </footer>
+
     <div class="detail-view" id="detailView">
         <div class="detail-modal">
-            <div class="detail-header" id="detailImage">📚</div>
+            <div class="detail-header" id="detailImage"></div>
             <button class="detail-close" onclick="closeDetail()">✕</button>
             <div class="detail-content">
                 <div class="detail-code" id="detailCode"></div>
@@ -378,48 +410,50 @@
     </div>
 
     <script>
+        // Add a videoUrl property to any unit here to embed a YouTube video in the detail modal.
         const units = [
             {
                 code: 'ICS 2415',
                 title: 'Advanced Database Systems',
                 description: 'Deep dive into relational and NoSQL database design, optimization, and administration. Covers indexing, query optimization, transaction management, and distributed database systems.',
-                icon: '🗄️'
+                image: 'https://picsum.photos/seed/db/600/400'
             },
             {
                 code: 'HBT 2304',
                 title: 'Multimedia Systems and Applications',
                 description: 'Study of multimedia content creation, compression, streaming, and delivery. Includes audio, video, and interactive media systems.',
-                icon: '🎬'
+                image: 'https://picsum.photos/seed/multimedia/600/400'
             },
             {
                 code: 'HBT 2305',
                 title: 'Object Oriented Analysis and Design',
                 description: 'OOAD principles, UML modeling, design patterns, and software architecture. Practical application of OOP concepts in system design.',
-                icon: '🏗️'
+                image: 'https://picsum.photos/seed/ooa/600/400',
+                videoUrl: 'https://www.youtube.com/embed/pg7vElU2dg8?si=myOr1sk7VxQcLU1a'
             },
             {
                 code: 'HBC 2210',
                 title: 'Operations Research',
                 description: 'Mathematical optimization techniques including linear programming, network analysis, and decision-making models for business problems.',
-                icon: '📊'
+                image: 'https://picsum.photos/seed/or/600/400'
             },
             {
                 code: 'HBC 2303',
                 title: 'Strategic Management',
                 description: 'Business strategy formulation, competitive analysis, and strategic planning. Understanding organizational goals and market positioning.',
-                icon: '🎯'
+                image: 'https://picsum.photos/seed/strategy/600/400'
             },
             {
                 code: 'HBT 2307',
                 title: 'Supply Chain Management',
                 description: 'End-to-end supply chain processes, logistics optimization, inventory management, and procurement strategies.',
-                icon: '📦'
+                image: 'https://picsum.photos/seed/supply/600/400'
             },
             {
                 code: 'HBT 2308',
                 title: 'Systems Development Project',
                 description: 'Capstone project applying learned concepts. Team-based development of a complete software system from requirements to deployment.',
-                icon: '⚙️'
+                image: 'https://picsum.photos/seed/project/600/400'
             }
         ];
 
@@ -431,32 +465,42 @@
             card.className = 'unit-card';
             card.onclick = () => showDetail(unit);
             card.innerHTML = `
-                <div class="unit-image">${unit.icon}</div>
+                <div class="unit-image"><img src="${unit.image}" alt="${unit.title} preview"></div>
                 <div class="unit-content">
                     <div class="unit-code">${unit.code}</div>
                     <div class="unit-title">${unit.title}</div>
-                    <div class="unit-description">${unit.description.substring(0, 60)}...</div>
+                    <div class="unit-description">${unit.description.substring(0, 70)}...</div>
                 </div>
             `;
             unitsGrid.appendChild(card);
         });
 
         function showDetail(unit) {
+            currentUnitCode = unit.code;
             document.getElementById('detailCode').textContent = unit.code;
             document.getElementById('detailTitle').textContent = unit.title;
             document.getElementById('detailDescription').textContent = unit.description;
-            document.getElementById('detailImage').textContent = unit.icon;
+            document.getElementById('detailImage').innerHTML = unit.image
+                ? `<img src="${unit.image}" alt="${unit.title} preview">`
+                : unit.icon;
 
             const mediaSection = document.getElementById('mediaSection');
             const mediaContent = document.getElementById('mediaContent');
-            mediaContent.innerHTML = `
-                <div class="media-placeholder">
-                    📷 Image placeholder - Add course image or preview here
-                </div>
-                <div class="media-placeholder" style="margin-top: 1rem;">
-                    🎥 Video placeholder - Add course introduction or lecture video here
-                </div>
-            `;
+
+            if (unit.videoUrl) {
+                mediaContent.innerHTML = `
+                    <div class="media-placeholder">
+                        <iframe src="${unit.videoUrl}" title="${unit.title} video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                    </div>
+                `;
+            } else {
+                mediaContent.innerHTML = `
+                    <div class="media-placeholder">
+                        🎥 No video available for this course.
+                    </div>
+                `;
+            }
+
             mediaSection.style.display = 'block';
 
             detailView.classList.add('active');
